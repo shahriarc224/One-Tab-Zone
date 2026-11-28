@@ -1,0 +1,7 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import { normalizeFocusUrl, validateMinutes, isAllowedUrl } from '../shared.js';
+test('normalizes the exact page URL, adds https, ignores www and fragments',()=>{assert.equal(normalizeFocusUrl('www.youtube.com/watch?v=abc#comments'),'https://youtube.com/watch?v=abc');assert.equal(normalizeFocusUrl('http://example.com/path'),'https://example.com/path');assert.equal(normalizeFocusUrl('example.com/path'),'https://example.com/path')});
+test('rejects invalid URLs and non-http schemes',()=>{assert.throws(()=>normalizeFocusUrl('not a url'));assert.throws(()=>normalizeFocusUrl('javascript:alert(1)'));assert.throws(()=>normalizeFocusUrl('file:///tmp/a'))});
+test('accepts whole minute bounds only',()=>{assert.equal(validateMinutes('1'),1);assert.equal(validateMinutes('1440'),1440);for(const n of ['0','1441','1.5','abc'])assert.throws(()=>validateMinutes(n))});
+test('allows only the submitted page URL, not other videos or pages',()=>{const target='https://youtube.com/watch?v=abc';assert.equal(isAllowedUrl(target,target),true);assert.equal(isAllowedUrl('https://www.youtube.com/watch?v=abc#comments',target),true);assert.equal(isAllowedUrl('https://youtube.com/watch?v=other',target),false);assert.equal(isAllowedUrl('https://youtube.com/feed/subscriptions',target),false);assert.equal(isAllowedUrl('data:text/plain,hi',target),false)});
